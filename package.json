@@ -1,16 +1,29 @@
 {
-  "name": "idb_flow",
+  "name": "ios-qa-mcp",
   "version": "1.0.0",
-  "description": "",
+  "description": "MCP server that gives Claude control of the iOS Simulator through Facebook's idb: tap, swipe, type, screenshot, read the accessibility tree.",
   "main": "index.js",
-  "scripts": {
-    "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "bin": {
+    "ios-qa-mcp": "index.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ios-simulator",
+    "idb",
+    "claude",
+    "ui-testing"
+  ],
+  "author": "Umar Darsot",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.1"
+    "@modelcontextprotocol/sdk": "1.27.1",
+    "zod": "4.3.6"
   }
 }
