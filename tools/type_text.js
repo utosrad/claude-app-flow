@@ -1,7 +1,7 @@
 const { exec } = require('child_process');
 const { screenshot } = require('./screenshot');
 
-const IDB = '/Users/umardarsot/Library/Python/3.9/bin/idb';
+const IDB = process.env.IDB_PATH || 'idb';
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));

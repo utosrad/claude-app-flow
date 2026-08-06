@@ -11,10 +11,14 @@ const { typeText } = require('./tools/type_text');
 const { describeUI } = require('./tools/describe_ui');
 const { launchApp, terminateApp, listApps } = require('./tools/launch_app');
 
-const IDB = '/Users/umardarsot/Library/Python/3.9/bin/idb';
+const IDB = process.env.IDB_PATH || 'idb';
 
-const DEFAULT_UDID = '52116DBB-F9BA-4E71-9D7C-7342CE861121'; // iPhone 17 Pro
-const DEFAULT_BUNDLE = 'com.meatspace.dapp.debug';
+// Set SIM_UDID so tool calls can omit `udid`. Find yours with `idb list-targets`
+// or the `list_targets` tool.
+const DEFAULT_UDID = process.env.SIM_UDID || '';
+
+// idb targets the sole booted simulator when --udid is omitted.
+const udidFlag = (udid) => (udid ? `--udid ${udid}` : '');
 
 function idbExec(cmd) {
   return new Promise((resolve, reject) => {
@@ -34,7 +38,7 @@ const server = new McpServer({
 server.tool(
   'screenshot',
   'Take a screenshot of the iOS Simulator and return it as a base64 PNG',
-  { udid: z.string().optional().describe('Simulator UDID (defaults to booted iPhone 17 Pro)') },
+  { udid: z.string().optional().describe('Simulator UDID (defaults to SIM_UDID, or the booted simulator)') },
   async ({ udid }) => {
     const img = await screenshot(udid || DEFAULT_UDID);
     return {
@@ -48,7 +52,7 @@ server.tool(
   'describe_ui',
   'Return the full accessibility tree of the current screen. Use this to find element labels before tapping.',
   {
-    bundle_id: z.string().optional().describe('App bundle ID e.g. com.dapital.app'),
+    bundle_id: z.string().optional().describe('App bundle ID, e.g. com.example.myapp'),
     udid: z.string().optional(),
   },
   async ({ bundle_id, udid }) => {
@@ -90,7 +94,7 @@ server.tool(
   },
   async ({ label, bundle_id, udid }) => {
     const targetUdid = udid || DEFAULT_UDID;
-    const targetFlag = `--udid ${targetUdid}`;
+    const targetFlag = udidFlag(targetUdid);
     // describe-all returns a flat array of elements
     const raw = await idbExec(`${IDB} ui describe-all ${targetFlag} --json`);
     let elements;
@@ -163,7 +167,7 @@ server.tool(
   'launch_app',
   'Launch an app on the simulator by bundle ID',
   {
-    bundle_id: z.string().describe('App bundle ID e.g. com.dapital.app'),
+    bundle_id: z.string().describe('App bundle ID, e.g. com.example.myapp'),
     udid: z.string().optional(),
   },
   async ({ bundle_id, udid }) => {
@@ -222,7 +226,7 @@ server.tool(
     udid: z.string().optional(),
   },
   async ({ key_code, udid }) => {
-    const targetFlag = `--udid ${udid || DEFAULT_UDID}`;
+    const targetFlag = udidFlag(udid || DEFAULT_UDID);
     await idbExec(`${IDB} ui key ${targetFlag} ${key_code}`);
     await new Promise(r => setTimeout(r, 500));
     const img = await screenshot(udid || DEFAULT_UDID);

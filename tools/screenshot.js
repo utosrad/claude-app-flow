@@ -2,7 +2,7 @@ const { exec } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const IDB = '/Users/umardarsot/Library/Python/3.9/bin/idb';
+const IDB = process.env.IDB_PATH || 'idb';
 const TMP = '/tmp/idb_qa_screen.png';
 
 async function screenshot(udid) {
